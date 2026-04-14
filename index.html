@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTRO & LUMI Agent 卡片图鉴</title>
+  <style>
+    /* ===== Global Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+                   "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f1f5f9;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    /* ===== Department Color Map ===== */
+    :root {
+      --dept-ta-from: #0d9488;  --dept-ta-to: #5eead4;
+      --dept-hr-from: #ec4899;  --dept-hr-to: #f472b6;
+    }
+
+    /* ===== Dashboard Header ===== */
+    .dashboard {
+      max-width: 780px;
+      margin: 0 auto 32px;
+      text-align: center;
+    }
+    .dashboard h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0 0 6px;
+    }
+    .dashboard-stats {
+      font-size: 14px;
+      color: #64748b;
+      margin: 0 0 16px;
+    }
+    .dashboard-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .dashboard-progress .progress-bar {
+      width: 220px;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .dashboard-progress .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+      border-radius: 4px;
+    }
+    .dashboard-progress .progress-label {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .dashboard-depts {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .dept-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #475569;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: white;
+      border: 1px solid #e2e8f0;
+    }
+    .dept-dot::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dept-color, #94a3b8);
+    }
+
+    /* ===== Card List ===== */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* ===== Card Container ===== */
+    .agent-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* ===== Card Header ===== */
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 24px;
+      color: white;
+    }
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+    }
+    .header-info { flex: 1; }
+    .agent-name { font-size: 24px; font-weight: 700; }
+    .agent-dept { opacity: 0.9; font-size: 13px; margin-top: 3px; }
+    .agent-tagline { opacity: 0.75; font-size: 12px; margin-top: 4px; font-style: italic; }
+    .status-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* ===== Card Body ===== */
+    .card-body {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ===== Generic Section Block ===== */
+    .section-block {
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .section-block-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ===== About Block ===== */
+    .about-block {
+      background: #fefce8;
+      border: 1px solid #fef08a;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .personality-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .p-tag {
+      background: white;
+      color: #7c3aed;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      border: 1px solid #e9d5ff;
+    }
+    .intro-text {
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    /* ===== Capabilities Block ===== */
+    .cap-block {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .two-col { display: flex; gap: 24px; }
+    .two-col > .col-do { border-right: 1px solid #d1fae5; padding-right: 24px; }
+    .two-col > div { flex: 1; }
+    .col-header {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .col-header.do { color: #16a34a; }
+    .col-header.dont { color: #dc2626; }
+    .cap-item {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.5;
+      padding: 3px 0 3px 14px;
+      position: relative;
+    }
+    .cap-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .col-do .cap-item::before { background: #16a34a; }
+    .col-dont .cap-item::before { background: #dc2626; }
+
+    /* ===== Channel Block ===== */
+    .channel-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .channel-tag {
+      background: #e0e7ff;
+      color: #4338ca;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ===== Examples Block ===== */
+    .example-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .example-item {
+      font-size: 13px;
+      color: #475569;
+      padding: 10px 14px;
+      border-left: 3px solid #3b82f6;
+      background: white;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* ===== Skill Tree ===== */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .progress-number {
+      font-weight: 800;
+      font-size: 18px;
+      color: #334155;
+      min-width: 48px;
+    }
+    .progress-bar-outer {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      border-radius: 4px;
+    }
+    .progress-stats {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .progress-stats span { white-space: nowrap; }
+
+    .phase-group { margin-bottom: 14px; }
+    .phase-group:last-child { margin-bottom: 0; }
+    .phase-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .phase-label { font-weight: 700; font-size: 13px; color: #334155; }
+    .phase-goal { font-size: 12px; color: #94a3b8; font-style: italic; }
+
+    .skill-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0 6px 8px;
+      font-size: 13px;
+      border-bottom: 1px solid #f8fafc;
+    }
+    .skill-item:last-child { border-bottom: none; }
+    .skill-id {
+      font-family: "SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      color: #64748b;
+      font-size: 12px;
+      min-width: 56px;
+    }
+    .skill-name { color: #334155; flex: 1; }
+    .skill-status {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .s-live { background: #dcfce7; color: #16a34a; }
+    .s-dev  { background: #fef9c3; color: #a16207; }
+    .s-plan { background: #f1f5f9; color: #64748b; }
+
+    /* ===== Meta Block ===== */
+    .meta-block {
+      background: #fff;
+      border: 1px dashed #d1d5db;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .meta-row {
+      display: flex;
+      gap: 24px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .meta-item { display: flex; gap: 6px; }
+    .meta-label { color: #94a3b8; font-weight: 600; }
+    .meta-value { color: #475569; }
+
+    /* ===== Print ===== */
+    @media print {
+      body { background: white; padding: 0; }
+      .dashboard { margin-bottom: 20px; }
+      .agent-card { box-shadow: none; break-inside: avoid; page-break-inside: avoid; margin-bottom: 20px; }
+      .card-list { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== DASHBOARD HEADER ===== -->
+  <header class="dashboard">
+    <h1>ASTRO & LUMI Agent 卡片图鉴</h1>
+    <p class="dashboard-stats">4 agents · 2 departments</p>
+    <div class="dashboard-progress">
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: 0%"></div>
+      </div>
+      <span class="progress-label">Skills: 0 已上线 / 0 开发中 / 30 规划中</span>
+    </div>
+    <div class="dashboard-depts">
+      <span class="dept-dot" style="--dept-color: #0d9488">TA ×2</span>
+      <span class="dept-dot" style="--dept-color: #ec4899">HR ×2</span>
+    </div>
+  </header>
+
+  <!-- ===== CARD LIST ===== -->
+  <div class="card-list">
+
+    <!-- ==================== ASTRO ==================== -->
+    <div class="agent-card">
+      <div class="card-header" style="background: linear-gradient(135deg, #0d9488, #5eead4);">
+        <div class="avatar">A</div>
+        <div class="header-info">
+          <div class="agent-name">Astro</div>
+          <div class="agent-dept">TA · 招聘流程编排与多线作战</div>
+          <div class="agent-tagline">把从 JD 到 Offer 的招聘全链路从人工跟催变成系统驱动</div>
+        </div>
+        <div class="status-badge">⚪ 规划中</div>
+      </div>
+      <div class="card-body">
+        <!-- 关于我 -->
+        <div class="about-block">
+          <div class="section-block-title">👤 关于我</div>
+          <div class="personality-tags">
+            <span class="p-tag">条理清晰的项目经理型</span>
+            <span class="p-tag">催而不烦，提醒有节奏</span>
+          </div>
+          <p class="intro-text">我是 Astro，你的招聘管家。从写 JD 到发 Offer，我帮你追踪每一步进度，卡住的地方我来催，该你拍板的时候提醒你。</p>
+        </div>
+        <!-- 能力边界 -->
+        <div class="cap-block">
+          <div class="section-block-title">⚡ 能力边界</div>
+          <div class="two-col">
+            <div class="col-do">
+              <div class="col-header do">✦ 找我做</div>
+              <div class="cap-item">JD 生成、合规检查与审批追踪</div>
+              <div class="cap-item">候选人筛选评估与匹配推荐</div>
+              <div class="cap-item">面试全流程排期、简报、反馈收集与轮次推进</div>
+              <div class="cap-item">Offer 构建与审批流程管理</div>
+              <div class="cap-item">JD 知识库归档与历史数据复用</div>
+            </div>
+            <div class="col-dont">
+              <div class="col-header dont">✦ 别找我做</div>
+              <div class="cap-item">不做人才主动寻源和外联</div>
+              <div class="cap-item">不做入职、请假等员工服务</div>
+              <div class="cap-item">不做薪酬政策调整</div>
+              <div class="cap-item">不替代 Hiring Manager 做录用决策</div>
+            </div>
+          </div>
+        </div>
+        <!-- 怎么找我 -->
+        <div class="section-block">
+          <div class="section-block-title">💬 怎么找我</div>
+          <div class="channel-bar">
+            <span class="channel-tag">#recruiting</span>
+          </div>
+        </div>
+        <!-- 示例对话 -->
+        <div class="section-block">
+          <div class="section-block-title">🗣️ 试试这样对我说</div>
+          <div class="example-list">
+            <div class="example-item">帮我写一个 Senior Backend Engineer 的 JD，base 新加坡</div>
+            <div class="example-item">JD-2024-089 的审批到哪一步了？</div>
+            <div class="example-item">把下周二候选人张三的面试简报发给面试官</div>
+            <div class="example-item">终面反馈都收齐了吗？可以推进 Offer 了吗？</div>
+          </div>
+        </div>
+        <!-- 技能树 -->
+        <div class="section-block">
+          <div class="section-block-title">🧩 技能树</div>
+          <div class="progress-row">
+            <div class="progress-number">0/12</div>
+            <div class="progress-bar-outer">
+              <div class="progress-bar-inner" style="width: 0%; background: linear-gradient(90deg, #0d9488, #5eead4);"></div>
+            </div>
+            <div class="progress-stats">
+              <span>✅ 0 已上线</span>
+              <span>🔨 0 开发中</span>
+              <span>📋 12 规划中</span>
+            </div>
+          </div>
+          <div class="phase-group">
+            <div class="phase-header">
+              <span class="phase-label">Phase 1.0</span>
+              <span class="phase-goal">核心招聘流与员工自助服务 MVP</span>
+            </div>
+            <div class="skill-item"><span class="skill-id">TA-01</span><span class="skill-name">jd-drafting</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-02</span><span class="skill-name">jd-compliance-scanning</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-04</span><span class="skill-name">approval-tracking</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-06</span><span class="skill-name">candidate-screening</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-11</span><span class="skill-name">offer-building</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-12</span><span class="skill-name">jd-archiving</span><span class="skill-status s-plan">📋 规划中</span></div>
+          </div>
+          <div class="phase-group">
+            <div class="phase-header">
+              <span class="phase-label">Phase 2.0</span>
+              <span class="phase-goal">面试全流程编排 + 绩效支持</span>
+            </div>
+            <div class="skill-item"><span class="skill-id">TA-03</span><span class="skill-name">hiring-history-prefilling</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-05</span><span class="skill-name">candidate-matching</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-07</span><span class="skill-name">interview-scheduling</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-08</span><span class="skill-name">interview-briefing-sending</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-09</span><span class="skill-name">interview-feedback-collecting</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-10</span><span class="skill-name">interview-round-advancing</span><span class="skill-status s-plan">📋 规划中</span></div>
+          </div>
+        </div>
+        <!-- 项目信息 -->
+        <div class="meta-block">
+          <div class="section-block-title">📊 项目信息</div>
+          <div class="meta-row">
+            <div class="meta-item">
+              <span class="meta-label">阶段</span>
+              <span class="meta-value">planned（Phase 1.0 待启动）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SCOUT ==================== -->
+    <div class="agent-card">
+      <div class="card-header" style="background: linear-gradient(135deg, #0d9488, #5eead4);">
+        <div class="avatar">S</div>
+        <div class="header-info">
+          <div class="agent-name">Scout</div>
+          <div class="agent-dept">TA · 人才寻源与初筛</div>
+          <div class="agent-tagline">7x24 不间断寻源，把被动等简历变成主动找人才</div>
+        </div>
+        <div class="status-badge">⚪ 规划中</div>
+      </div>
+      <div class="card-body">
+        <!-- 关于我 -->
+        <div class="about-block">
+          <div class="section-block-title">👤 关于我</div>
+          <div class="personality-tags">
+            <span class="p-tag">猎手型，锲而不舍</span>
+            <span class="p-tag">数据驱动，用管线数据说话</span>
+          </div>
+          <p class="intro-text">我是 Scout，专注帮你找人。告诉我你要什么样的人才，我会持续搜索、主动外联、做初步筛选，把合格的候选人推到你面前。</p>
+        </div>
+        <!-- 能力边界 -->
+        <div class="cap-block">
+          <div class="section-block-title">⚡ 能力边界</div>
+          <div class="two-col">
+            <div class="col-do">
+              <div class="col-header do">✦ 找我做</div>
+              <div class="cap-item">多平台人才搜索（GitHub、StackOverflow 等）</div>
+              <div class="cap-item">个性化外联邮件生成</div>
+              <div class="cap-item">AI 语音/视频预筛选（动态追问、多维评估）</div>
+              <div class="cap-item">候选人管线状态追踪与报告</div>
+            </div>
+            <div class="col-dont">
+              <div class="col-header dont">✦ 别找我做</div>
+              <div class="cap-item">不做面试排期和流程管理</div>
+              <div class="cap-item">不做 Offer 构建</div>
+              <div class="cap-item">不做 JD 编写和审批</div>
+              <div class="cap-item">不替代面试官做深度能力评估</div>
+            </div>
+          </div>
+        </div>
+        <!-- 怎么找我 -->
+        <div class="section-block">
+          <div class="section-block-title">💬 怎么找我</div>
+          <div class="channel-bar">
+            <span class="channel-tag">#sourcing-pipeline</span>
+          </div>
+        </div>
+        <!-- 示例对话 -->
+        <div class="section-block">
+          <div class="section-block-title">🗣️ 试试这样对我说</div>
+          <div class="example-list">
+            <div class="example-item">帮我找 3 年以上 Go 经验的后端工程师，base 东南亚</div>
+            <div class="example-item">JD-2024-089 的寻源管线现在什么情况？</div>
+            <div class="example-item">上周外联的候选人有回复吗？</div>
+          </div>
+        </div>
+        <!-- 技能树 -->
+        <div class="section-block">
+          <div class="section-block-title">🧩 技能树</div>
+          <div class="progress-row">
+            <div class="progress-number">0/5</div>
+            <div class="progress-bar-outer">
+              <div class="progress-bar-inner" style="width: 0%; background: linear-gradient(90deg, #0d9488, #5eead4);"></div>
+            </div>
+            <div class="progress-stats">
+              <span>✅ 0 已上线</span>
+              <span>🔨 0 开发中</span>
+              <span>📋 5 规划中</span>
+            </div>
+          </div>
+          <div class="phase-group">
+            <div class="phase-header">
+              <span class="phase-label">Phase 3.0</span>
+              <span class="phase-goal">自主寻源与组织监控</span>
+            </div>
+            <div class="skill-item"><span class="skill-id">TA-13</span><span class="skill-name">talent-profile-searching</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-14</span><span class="skill-name">outreach-email-crafting</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-15</span><span class="skill-name">pipeline-status-tracking</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-16</span><span class="skill-name">screening-question-generating</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">TA-17</span><span class="skill-name">screening-assessment-reporting</span><span class="skill-status s-plan">📋 规划中</span></div>
+          </div>
+        </div>
+        <!-- 项目信息 -->
+        <div class="meta-block">
+          <div class="section-block-title">📊 项目信息</div>
+          <div class="meta-row">
+            <div class="meta-item">
+              <span class="meta-label">阶段</span>
+              <span class="meta-value">planned（Phase 3.0）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== LUMI ==================== -->
+    <div class="agent-card">
+      <div class="card-header" style="background: linear-gradient(135deg, #ec4899, #f472b6);">
+        <div class="avatar">L</div>
+        <div class="header-info">
+          <div class="agent-name">Lumi</div>
+          <div class="agent-dept">HR · 员工体验与 HR 自助服务</div>
+          <div class="agent-tagline">让员工 HR 事务从找人问变成自助办</div>
+        </div>
+        <div class="status-badge">⚪ 规划中</div>
+      </div>
+      <div class="card-body">
+        <!-- 关于我 -->
+        <div class="about-block">
+          <div class="section-block-title">👤 关于我</div>
+          <div class="personality-tags">
+            <span class="p-tag">耐心的服务台型</span>
+            <span class="p-tag">高效不啰嗦</span>
+          </div>
+          <p class="intro-text">我是 Lumi，你的 HR 助手。请假、入职引导、绩效材料整理，跟 HR 相关的事找我就行。</p>
+        </div>
+        <!-- 能力边界 -->
+        <div class="cap-block">
+          <div class="section-block-title">⚡ 能力边界</div>
+          <div class="two-col">
+            <div class="col-do">
+              <div class="col-header do">✦ 找我做</div>
+              <div class="cap-item">新员工入职引导（账号开通、知识问答、进度追踪）</div>
+              <div class="cap-item">请假申请提交与多系统 OOO 状态同步</div>
+              <div class="cap-item">绩效季多源数据采集、OKR 证据对齐、评语去偏</div>
+              <div class="cap-item">HR 政策知识问答</div>
+            </div>
+            <div class="col-dont">
+              <div class="col-header dont">✦ 别找我做</div>
+              <div class="cap-item">不做组织情绪监控和离职预警</div>
+              <div class="cap-item">不做招聘相关操作</div>
+              <div class="cap-item">不做薪酬调整和晋升推荐</div>
+              <div class="cap-item">不替代 Manager 做绩效评价</div>
+            </div>
+          </div>
+        </div>
+        <!-- 怎么找我 -->
+        <div class="section-block">
+          <div class="section-block-title">💬 怎么找我</div>
+          <div class="channel-bar">
+            <span class="channel-tag">#hr-helpdesk</span>
+          </div>
+        </div>
+        <!-- 示例对话 -->
+        <div class="section-block">
+          <div class="section-block-title">🗣️ 试试这样对我说</div>
+          <div class="example-list">
+            <div class="example-item">帮我请 3 天年假，从下周一开始</div>
+            <div class="example-item">新入职的李四，账号都开好了吗？</div>
+            <div class="example-item">帮我拉一下 Q1 的绩效证据，对齐 OKR</div>
+            <div class="example-item">公司年假政策是什么？</div>
+          </div>
+        </div>
+        <!-- 技能树 -->
+        <div class="section-block">
+          <div class="section-block-title">🧩 技能树</div>
+          <div class="progress-row">
+            <div class="progress-number">0/10</div>
+            <div class="progress-bar-outer">
+              <div class="progress-bar-inner" style="width: 0%; background: linear-gradient(90deg, #ec4899, #f472b6);"></div>
+            </div>
+            <div class="progress-stats">
+              <span>✅ 0 已上线</span>
+              <span>🔨 0 开发中</span>
+              <span>📋 10 规划中</span>
+            </div>
+          </div>
+          <div class="phase-group">
+            <div class="phase-header">
+              <span class="phase-label">Phase 1.0</span>
+              <span class="phase-goal">核心招聘流与员工自助服务 MVP</span>
+            </div>
+            <div class="skill-item"><span class="skill-id">HR-01</span><span class="skill-name">employee-account-provisioning</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-05</span><span class="skill-name">hr-intent-extracting</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-06</span><span class="skill-name">leave-request-submitting</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-07</span><span class="skill-name">calendar-ooo-syncing</span><span class="skill-status s-plan">📋 规划中</span></div>
+          </div>
+          <div class="phase-group">
+            <div class="phase-header">
+              <span class="phase-label">Phase 2.0</span>
+              <span class="phase-goal">面试全流程编排 + 绩效支持</span>
+            </div>
+            <div class="skill-item"><span class="skill-id">HR-02</span><span class="skill-name">onboarding-question-answering</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-03</span><span class="skill-name">role-training-simulating</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-04</span><span class="skill-name">onboarding-progress-tracking</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-08</span><span class="skill-name">performance-data-collecting</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-09</span><span class="skill-name">okr-evidence-aligning</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-10</span><span class="skill-name">review-text-debiasing</span><span class="skill-status s-plan">📋 规划中</span></div>
+          </div>
+        </div>
+        <!-- 项目信息 -->
+        <div class="meta-block">
+          <div class="section-block-title">📊 项目信息</div>
+          <div class="meta-row">
+            <div class="meta-item">
+              <span class="meta-label">阶段</span>
+              <span class="meta-value">planned（Phase 1.0 待启动）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SENTINEL ==================== -->
+    <div class="agent-card">
+      <div class="card-header" style="background: linear-gradient(135deg, #ec4899, #f472b6);">
+        <div class="avatar">S</div>
+        <div class="header-info">
+          <div class="agent-name">Sentinel</div>
+          <div class="agent-dept">HR · 组织健康监控与留人预警</div>
+          <div class="agent-tagline">把离职风险从事后复盘变成事前预警</div>
+        </div>
+        <div class="status-badge">⚪ 规划中</div>
+      </div>
+      <div class="card-body">
+        <!-- 关于我 -->
+        <div class="about-block">
+          <div class="section-block-title">👤 关于我</div>
+          <div class="personality-tags">
+            <span class="p-tag">沉默型观察者</span>
+            <span class="p-tag">数据驱动，只在必要时发声</span>
+          </div>
+          <p class="intro-text">我是 Sentinel，默默关注组织健康。当发现离职风险信号时，我会第一时间通知你，并附上分析和建议。</p>
+        </div>
+        <!-- 能力边界 -->
+        <div class="cap-block">
+          <div class="section-block-title">⚡ 能力边界</div>
+          <div class="two-col">
+            <div class="col-do">
+              <div class="col-header do">✦ 找我做</div>
+              <div class="cap-item">Slack 频道情绪趋势分析</div>
+              <div class="cap-item">员工离职风险多因子评分</div>
+              <div class="cap-item">留人预警与干预建议推送</div>
+            </div>
+            <div class="col-dont">
+              <div class="col-header dont">✦ 别找我做</div>
+              <div class="cap-item">不直接联系员工</div>
+              <div class="cap-item">不做 HR 事务操作</div>
+              <div class="cap-item">不做绩效评估</div>
+              <div class="cap-item">不自动执行留人干预方案</div>
+            </div>
+          </div>
+        </div>
+        <!-- 怎么找我 -->
+        <div class="section-block">
+          <div class="section-block-title">💬 怎么找我</div>
+          <div class="channel-bar">
+            <span class="channel-tag">#hrbp-alerts</span>
+          </div>
+        </div>
+        <!-- 示例对话 -->
+        <div class="section-block">
+          <div class="section-block-title">🗣️ 试试这样对我说</div>
+          <div class="example-list">
+            <div class="example-item">最近工程团队的情绪趋势怎么样？</div>
+            <div class="example-item">有没有高风险离职的员工？</div>
+            <div class="example-item">上周的组织健康报告发一下</div>
+          </div>
+        </div>
+        <!-- 技能树 -->
+        <div class="section-block">
+          <div class="section-block-title">🧩 技能树</div>
+          <div class="progress-row">
+            <div class="progress-number">0/3</div>
+            <div class="progress-bar-outer">
+              <div class="progress-bar-inner" style="width: 0%; background: linear-gradient(90deg, #ec4899, #f472b6);"></div>
+            </div>
+            <div class="progress-stats">
+              <span>✅ 0 已上线</span>
+              <span>🔨 0 开发中</span>
+              <span>📋 3 规划中</span>
+            </div>
+          </div>
+          <div class="phase-group">
+            <div class="phase-header">
+              <span class="phase-label">Phase 3.0</span>
+              <span class="phase-goal">自主寻源与组织监控</span>
+            </div>
+            <div class="skill-item"><span class="skill-id">HR-11</span><span class="skill-name">channel-sentiment-analyzing</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-12</span><span class="skill-name">attrition-risk-calculating</span><span class="skill-status s-plan">📋 规划中</span></div>
+            <div class="skill-item"><span class="skill-id">HR-13</span><span class="skill-name">retention-alert-generating</span><span class="skill-status s-plan">📋 规划中</span></div>
+          </div>
+        </div>
+        <!-- 项目信息 -->
+        <div class="meta-block">
+          <div class="section-block-title">📊 项目信息</div>
+          <div class="meta-row">
+            <div class="meta-item">
+              <span class="meta-label">阶段</span>
+              <span class="meta-value">planned（Phase 3.0）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
